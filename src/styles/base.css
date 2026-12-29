@@ -1,0 +1,53 @@
+:root {
+  --bg-glass: rgba(8, 17, 29, 0.78);
+  --bg-glass-hover: rgba(16, 33, 56, 0.92);
+  --border-hud: rgba(78, 168, 222, 0.3);
+  --border-bright: rgba(56, 189, 248, 0.78);
+  --text-main: #e2f1ff;
+  --text-dim: #8aa4bd;
+  --allied: #38bdf8;
+  --enemy: #f43f5e;
+  --amber: #f59e0b;
+  --green: #10b981;
+  --font-ui: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  --font-mono: 'Cascadia Code', 'Consolas', monospace;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  user-select: none;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #06101c;
+  color: var(--text-main);
+  font-family: var(--font-ui);
+}
+
+#canvas-container {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+}
+
+#canvas-container canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+::-webkit-scrollbar {
+  width: 5px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(78, 168, 222, 0.35);
+  border-radius: 3px;
+}

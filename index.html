@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Batalla Naval 3D — Elige y Juega</title>
+  <link rel="stylesheet" href="./src/styles/base.css" />
+  <link rel="stylesheet" href="./src/styles/hud.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.172.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.172.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="canvas-container"></div>
+
+  <!-- Marcador superior compacto -->
+  <div id="top-pill" class="top-pill ui-layer">
+    <span class="team-badge allied">ALIADOS <strong id="allied-count">13</strong></span>
+    <span class="vs-sep">VS</span>
+    <span class="team-badge enemy">HOSTILES <strong id="enemy-count">10</strong></span>
+  </div>
+
+  <!-- Barra de Juego Inferior: Elegir barco, agregar barcos y disparar -->
+  <div id="play-bar" class="play-bar ui-layer">
+    <!-- Selector de barcos de la flota + botón agregar -->
+    <div class="ship-selector-row">
+      <div id="ship-chips" class="ship-chips"></div>
+      <div class="add-ship-wrap">
+        <button id="btn-add-ship" class="add-ship-btn" title="Agregar un barco nuevo al mar">+ Barco</button>
+        <div id="add-ship-menu" class="add-ship-menu hidden"></div>
+      </div>
+    </div>
+
+    <!-- Telemetría y armas del barco seleccionado -->
+    <div class="play-controls-row">
+      <div class="active-ship-card">
+        <div class="active-ship-top">
+          <span id="sel-code" class="code-pill">LCS-1</span>
+          <span id="sel-name" class="ship-name">USS Freedom</span>
+          <span id="sel-speed" class="speed-pill">0 kn</span>
+        </div>
+        <div class="hp-track">
+          <div id="sel-hp-fill" class="hp-fill" style="width: 100%"></div>
+        </div>
+      </div>
+
+      <div class="weapon-row">
+        <button id="btn-guns" class="w-btn" title="Disparar Cañones (Tecla 1)">
+          <span>1</span> Cañones <small id="cd-guns">LISTO</small>
+        </button>
+        <button id="btn-vls" class="w-btn missile" title="Lanzar Misiles VLS (Tecla 2)">
+          <span>2</span> Misiles <small id="cd-vls">LISTO</small>
+        </button>
+        <button id="btn-torp" class="w-btn torp" title="Lanzar Torpedos (Tecla 3)">
+          <span>3</span> Torpedos <small id="cd-torp">LISTO</small>
+        </button>
+        <button id="btn-sub-dive" class="w-btn sub" style="display: none;" title="Sumergir / Emerger (Tecla B)">
+          <span>B</span> <small id="sub-state">SUPERFICIE</small>
+        </button>
+      </div>
+
+      <div class="drive-hint" title="Controles: WASD o Flechas para navegar, Clic Izq fijar objetivo, Clic Der waypoint">
+        WASD / Flechas · Clic Izq: Blanco · Clic Der: Ruta
+      </div>
+    </div>
+  </div>
+
+  <!-- Control flotante derecho: Sliders de olas, clima y cámara -->
+  <div id="minimal-dock" class="minimal-dock ui-layer">
+    <button id="btn-toggle-dock" class="icon-fab" title="Olas, clima y cámara">🌊</button>
+
+    <div id="dock-drawer" class="dock-drawer">
+      <div class="slider-row" title="Intensidad / Altura de olas">
+        <span class="s-icon">🌊</span>
+        <input id="slider-wave-height" type="range" min="0.05" max="3.2" step="0.05" value="1.05" />
+      </div>
+      <div class="slider-row" title="Velocidad / Viento de olas">
+        <span class="s-icon">💨</span>
+        <input id="slider-wave-speed" type="range" min="0.2" max="2.6" step="0.05" value="1.0" />
+      </div>
+      <div class="icon-row">
+        <button id="env-day" class="mini-icon active" title="Día soleado">☀️</button>
+        <button id="env-sunset" class="mini-icon" title="Atardecer">🌅</button>
+        <button id="env-storm" class="mini-icon" title="Tormenta">⛈️</button>
+        <span class="sep"></span>
+        <button id="btn-solo-mode" class="mini-icon" title="Alternar Solo Portacontenedores / Batalla Completa">⚔️</button>
+        <button id="btn-next-ship" class="mini-icon" title="Enfocar siguiente buque">🚢</button>
+        <button id="btn-cam-mode" class="mini-icon active" title="Cámara: Seguir / Inspección / Libre">🎥</button>
+        <button id="btn-salvo" class="mini-icon" title="Salva masiva">💥</button>
+        <button id="btn-pause" class="mini-icon" title="Pausar / Reanudar (Espacio)">⏸️</button>
+        <button id="btn-hide-all" class="mini-icon" title="Ocultar interfaz (H)">👁️</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Banner de Victoria / Derrota -->
+  <div id="battle-banner" class="battle-banner hidden">
+    <h2 id="banner-title">VICTORIA NAVAL</h2>
+    <button id="btn-restart" class="restart-btn">Jugar de Nuevo</button>
+  </div>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
