@@ -1,53 +1,56 @@
 # Batalla Naval 3D — Flota de Guerra Moderna en Alta Mar (Three.js)
 
-Simulación táctica naval 3D interactiva en tiempo real desarrollada con **Three.js** y arquitectura modular (ES Modules).
+Simulación táctica naval 3D interactiva en tiempo real desarrollada con **Three.js**, **WebGL PBR**, **Shaders GLSL** y arquitectura modular en español (ES Modules).
 
 ## Estructura del Proyecto
 
 ```text
 batalla-naval-3d/
-├── index.html                   # Entrada principal + HUD táctico + importmap
-├── package.json                 # Dependencias y scripts Vite
-├── vite.config.js               # Configuración de servidor y compilación
-└── src/
-    ├── main.js                  # Orquestador principal de la simulación
-    ├── styles/
-    │   ├── base.css             # Variables CSS, reset y tipografía
-    │   └── hud.css              # Estilos del HUD naval, radar y consola
-    ├── core/
-    │   ├── Engine.js            # Scene, PerspectiveCamera, WebGLRenderer, OrbitControls
-    │   ├── CameraController.js  # Modos de cámara (Libre, Seguir, Inspección de cañones)
-    │   └── InputManager.js      # Raycaster (NDC), mouse y atajos de teclado
-    ├── config/
-    │   ├── shipCatalog.js       # Especificaciones técnicas de las 8 clases de buques
-    │   └── weatherPresets.js    # Presets de clima (Día, Atardecer, Tormenta)
-    ├── world/
-    │   ├── Ocean.js             # Shader GLSL de olas Gerstner + altura de ola CPU
-    │   └── SkyEnvironment.js    # Cielo procedural, DirectionalLight + sombras, niebla
-    ├── ships/
-    │   ├── materials.js         # Materiales PBR navales y CanvasTexture de cubiertas
-    │   ├── WeaponSystems.js     # Torretas giratorias, cañones con retroceso, CIWS, VLS, radares
-    │   ├── ShipBuilder.js       # Constructores modulares de las 8 clases de buques
-    │   └── ShipEntity.js        # Entidad de buque (flotabilidad, navegación, puntería, hundimiento)
-    ├── combat/
-    │   ├── ProjectileSystem.js  # Proyectiles balísticos, misiles VLS y torpedos
-    │   ├── VFXManager.js        # Fogonazos, columnas de agua, explosiones y humo
-    │   └── FleetAI.js           # Inteligencia artificial táctica de la flota hostil
-    └── ui/
-        ├── HUDManager.js        # Lista de flota, telemetría, cooldowns y registro
-        └── RadarRenderer.js     # Radar táctico AEGIS 2D en Canvas
+├── index.html                            # Entrada principal + HUD de juego + importmap
+├── package.json                          # Dependencias y scripts Vite
+├── vite.config.js                        # Configuración de servidor y compilación
+├── recursos/
+│   └── modelos/
+│       └── helicoptero-transporte-militar.glb
+└── codigo/
+    ├── principal.js                      # Orquestador principal (AplicacionBatallaNaval)
+    ├── estilos/
+    │   ├── base.css                      # Variables CSS, reset y tipografía
+    │   └── interfaz.css                  # Estilos del HUD de juego y sliders de olas
+    ├── nucleo/
+    │   ├── Motor.js                      # Scene, PerspectiveCamera, WebGLRenderer, Bloom HDR
+    │   ├── ControladorCamara.js          # Modos de cámara (Seguir, Inspección, Libre)
+    │   └── GestorEntradas.js             # Raycaster (NDC), mouse y controles WASD/teclas
+    ├── configuracion/
+    │   ├── catalogoBarcos.js             # 12 clases de buques y flotas desplegadas
+    │   └── climas.js                     # Presets (Día Soleado, Atardecer, Tormenta)
+    ├── mundo/
+    │   ├── Oceano.js                     # Shader GLSL Gerstner 6 octavas + SSS + espuma
+    │   └── CieloEntorno.js               # Cielo, montañas con vertex-colors, aves y luces
+    ├── barcos/
+    │   ├── materiales.js                 # Materiales PBR navales y CanvasTexture
+    │   ├── SistemasArmas.js              # Torretas, cañones con retroceso, CIWS, VLS, radares
+    │   ├── shaderEstela.js               # Shader de estela espumosa y aro de selección
+    │   ├── CargadorModelos.js            # Carga y normalización de modelos .glb (GLTFLoader)
+    │   ├── ConstructorFreedomLCS.js      # Modelo USS Freedom (LCS) con camuflaje Dazzle
+    │   ├── ConstructorPortacontenedores.js # Mega Portacontenedores (ULCS) con InstancedMesh
+    │   ├── ConstructorBarcos.js          # Constructores modulares de todas las clases
+    │   └── EntidadBarco.js               # Flotabilidad, navegación manual/waypoint y daño
+    ├── combate/
+    │   ├── GestorEfectos.js              # Explosiones volumétricas GLSL 3D FBM, chispas y agua
+    │   ├── SistemaProyectiles.js         # Balística parabólica, misiles VLS y torpedos
+    │   └── IAFlota.js                    # Inteligencia artificial táctica de flotas
+    ├── sonido/
+    │   └── MotorSonido.js                # Audio procedural (Web Audio API)
+    └── interfaz/
+        ├── GestorInterfaz.js             # Selector de barcos, + Barco y sliders de olas
+        └── RenderizadorRadar.js          # Radar táctico AEGIS 2D en Canvas
 ```
 
 ## Cómo ejecutar
 
-### Opción A: Con Node.js / Vite
-```bash
-npm install
-npm run dev
+Con Node.js:
+```powershell
+npx serve -l 8080
 ```
-
-### Opción B: Sin Node.js (Python HTTP Server)
-```bash
-python -m http.server 8080
-```
-Luego abre `http://localhost:8080` en tu navegador.
+Luego abre `http://localhost:8080/` en tu navegador.

@@ -169,7 +169,7 @@ const CPU_WAVES = [
   { dx: -0.22, dz: 0.97, s: 0.05, l: 7.2 },
 ];
 
-export class Ocean {
+export class Oceano {
   constructor(scene) {
     this.time = 0;
     this.amplitude = 1.05;

@@ -1,6 +1,6 @@
-import { SHIP_CLASSES } from '../config/shipCatalog.js';
+import { SHIP_CLASSES } from '../configuracion/catalogoBarcos.js';
 
-export class HUDManager {
+export class GestorInterfaz {
   constructor(callbacks) {
     this.callbacks = callbacks;
 
@@ -37,9 +37,17 @@ export class HUDManager {
 
     this._camIndex = 1; // iniciar en 'follow' para jugar cómodo
     this._camModes = ['free', 'follow', 'inspect'];
+    this._envKeys = ['day', 'sunset', 'storm'];
+    this._envIndex = 0;
 
     this._buildAddShipMenu();
     this._bindControls();
+  }
+
+  _blurActive() {
+    if (document.activeElement && document.activeElement.blur) {
+      document.activeElement.blur();
+    }
   }
 
   _buildAddShipMenu() {
@@ -51,32 +59,38 @@ export class HUDManager {
       btn.addEventListener('click', () => {
         this.addShipMenu.classList.add('hidden');
         this.callbacks.onAddShip(spec.type);
+        this._blurActive();
       });
       this.addShipMenu.appendChild(btn);
     }
   }
 
   _bindControls() {
-    this.btnToggle.addEventListener('click', () => this.drawer.classList.toggle('collapsed'));
-    this.btnAddShip.addEventListener('click', () => this.addShipMenu.classList.toggle('hidden'));
+    this.btnToggle.addEventListener('click', () => { this.drawer.classList.toggle('collapsed'); this._blurActive(); });
+    this.btnAddShip.addEventListener('click', () => { this.addShipMenu.classList.toggle('hidden'); this._blurActive(); });
 
     this.sliderWaveHeight.addEventListener('input', (e) => {
       this.callbacks.onWaveHeightChange(parseFloat(e.target.value));
     });
+    this.sliderWaveHeight.addEventListener('change', () => this._blurActive());
     this.sliderWaveSpeed.addEventListener('input', (e) => {
       this.callbacks.onWaveSpeedChange(parseFloat(e.target.value));
     });
+    this.sliderWaveSpeed.addEventListener('change', () => this._blurActive());
 
     const envButtons = {
       day: document.getElementById('env-day'),
       sunset: document.getElementById('env-sunset'),
       storm: document.getElementById('env-storm'),
     };
+    this._envButtons = envButtons;
     for (const [key, btn] of Object.entries(envButtons)) {
       btn.addEventListener('click', () => {
+        this._envIndex = this._envKeys.indexOf(key);
         Object.values(envButtons).forEach((b) => b.classList.remove('active'));
         btn.classList.add('active');
         this.callbacks.onWeatherChange(key);
+        this._blurActive();
       });
     }
 
@@ -85,30 +99,63 @@ export class HUDManager {
       const isSolo = this.callbacks.onToggleSoloMode();
       this.btnSoloMode.classList.toggle('active', isSolo);
       this.btnSoloMode.textContent = isSolo ? '📦' : '⚔️';
+      this._blurActive();
     });
 
-    document.getElementById('btn-next-ship').addEventListener('click', () => this.callbacks.onNextShip());
+    document.getElementById('btn-next-ship').addEventListener('click', () => {
+      this.callbacks.onNextShip();
+      this._blurActive();
+    });
 
     this.btnCamMode.addEventListener('click', () => {
-      this._camIndex = (this._camIndex + 1) % this._camModes.length;
-      const mode = this._camModes[this._camIndex];
-      this.btnCamMode.classList.toggle('active', mode !== 'free');
-      this.callbacks.onCameraMode(mode);
+      this.cycleCameraModeUI();
+      this._blurActive();
     });
 
-    document.getElementById('btn-salvo').addEventListener('click', () => this.callbacks.onMassiveSalvo());
-    this.btnPause.addEventListener('click', () => this.callbacks.onTogglePause());
-    document.getElementById('btn-hide-all').addEventListener('click', () => this.toggleAllUI());
-    document.getElementById('btn-restart').addEventListener('click', () => this.callbacks.onRestart());
+    document.getElementById('btn-salvo').addEventListener('click', () => {
+      this.callbacks.onMassiveSalvo();
+      this._blurActive();
+    });
+    this.btnPause.addEventListener('click', () => {
+      this.callbacks.onTogglePause();
+      this._blurActive();
+    });
+    document.getElementById('btn-restart-top').addEventListener('click', () => {
+      this.callbacks.onRestart();
+      this._blurActive();
+    });
+    document.getElementById('btn-restart-dock').addEventListener('click', () => {
+      this.callbacks.onRestart();
+      this._blurActive();
+    });
+    document.getElementById('btn-hide-all').addEventListener('click', () => {
+      this.toggleAllUI();
+      this._blurActive();
+    });
 
-    this.btnGuns.addEventListener('click', () => this.callbacks.onFire('guns'));
-    this.btnVls.addEventListener('click', () => this.callbacks.onFire('vls'));
-    this.btnTorp.addEventListener('click', () => this.callbacks.onFire('torp'));
-    this.btnSubDive.addEventListener('click', () => this.callbacks.onToggleSubDive());
+    this.btnGuns.addEventListener('click', () => { this.callbacks.onFire('guns'); this._blurActive(); });
+    this.btnVls.addEventListener('click', () => { this.callbacks.onFire('vls'); this._blurActive(); });
+    this.btnTorp.addEventListener('click', () => { this.callbacks.onFire('torp'); this._blurActive(); });
+    this.btnSubDive.addEventListener('click', () => { this.callbacks.onToggleSubDive(); this._blurActive(); });
 
     window.addEventListener('keydown', (e) => {
       if (e.code === 'KeyH') this.toggleAllUI();
     });
+  }
+
+  cycleCameraModeUI() {
+    this._camIndex = (this._camIndex + 1) % this._camModes.length;
+    const mode = this._camModes[this._camIndex];
+    this.btnCamMode.classList.toggle('active', mode !== 'free');
+    this.callbacks.onCameraMode(mode);
+  }
+
+  cycleWeatherUI() {
+    this._envIndex = (this._envIndex + 1) % this._envKeys.length;
+    const key = this._envKeys[this._envIndex];
+    Object.values(this._envButtons).forEach((b) => b.classList.remove('active'));
+    this._envButtons[key].classList.add('active');
+    this.callbacks.onWeatherChange(key);
   }
 
   buildShipChips(alliedShips, selectedShip) {
@@ -122,7 +169,10 @@ export class HUDManager {
         <span>${ship.code}</span>
         <div class="ship-chip-bar"><div class="ship-chip-fill" style="width:100%"></div></div>
       `;
-      chip.addEventListener('click', () => this.callbacks.onSelectShip(ship));
+      chip.addEventListener('click', () => {
+        this.callbacks.onSelectShip(ship);
+        this._blurActive();
+      });
       this.elChips.appendChild(chip);
     }
   }
@@ -174,7 +224,7 @@ export class HUDManager {
 
   showBanner(victory) {
     this.banner.classList.remove('hidden');
-    this.bannerTitle.textContent = victory ? 'VICTORIA NAVAL' : 'DERROTA DE FLOTA';
+    this.bannerTitle.textContent = victory ? 'DERROTA ENEMIGA' : 'DERROTA DE FLOTA';
     this.bannerTitle.style.color = victory ? '#38bdf8' : '#fb7185';
   }
 

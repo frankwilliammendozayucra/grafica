@@ -15,9 +15,9 @@ import {
   createHarpoonCanisters,
   createLifeboat,
   createDeckCrane,
-} from './WeaponSystems.js';
-import { buildContainerShipModel } from './ContainerShipBuilder.js';
-import { buildFreedomLCSModel } from './FreedomLCSBuilder.js';
+} from './SistemasArmas.js';
+import { buildContainerShipModel } from './ConstructorPortacontenedores.js';
+import { buildFreedomLCSModel } from './ConstructorFreedomLCS.js';
 
 function createHullShape(length, beam) {
   const halfL = length * 0.5;

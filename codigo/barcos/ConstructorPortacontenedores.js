@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { createWakeMaterial, createSelectionRing } from './wakeShader.js';
+import { createWakeMaterial, createSelectionRing } from './shaderEstela.js';
 
 /**
  * Mega Portacontenedores (ULCV) — portado del modelo de referencia del usuario.

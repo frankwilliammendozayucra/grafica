@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { createWakeMaterial, createSelectionRing } from './wakeShader.js';
+import { createWakeMaterial, createSelectionRing } from './shaderEstela.js';
 
 /**
  * USS Freedom — Littoral Combat Ship (LCS) clase Freedom.

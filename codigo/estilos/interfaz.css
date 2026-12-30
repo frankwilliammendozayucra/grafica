@@ -31,6 +31,25 @@
 .team-badge.enemy strong { color: #fb7185; font-size: 14px; }
 .vs-sep { font-size: 10px; color: #64748b; font-weight: 700; }
 
+.top-restart-btn {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 1px solid rgba(56, 189, 248, 0.45);
+  background: rgba(14, 116, 144, 0.35);
+  font-size: 12px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.15s ease, background 0.15s ease;
+}
+
+.top-restart-btn:hover {
+  transform: rotate(90deg) scale(1.08);
+  background: rgba(14, 165, 233, 0.55);
+}
+
 /* Barra inferior para elegir barco y jugar */
 .play-bar {
   position: fixed;
@@ -346,32 +365,23 @@
 .mini-icon:hover { background: rgba(56, 189, 248, 0.28); }
 .mini-icon.active { background: rgba(56, 189, 248, 0.35); border-color: rgba(125, 211, 252, 0.8); }
 
-/* Banner fin de batalla */
+/* Banner fin de batalla (solo texto, sin botón ni bloqueo de escena) */
 .battle-banner {
   position: fixed;
   inset: 0;
   z-index: 40;
   display: flex;
-  flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 14px;
-  background: rgba(6, 14, 26, 0.68);
-  backdrop-filter: blur(8px);
+  pointer-events: none;
 }
 
 .battle-banner.hidden { display: none; }
-.battle-banner h2 { font-size: 36px; letter-spacing: 3px; color: #38bdf8; }
-
-.restart-btn {
-  padding: 10px 22px;
-  border-radius: 10px;
-  border: 1px solid #38bdf8;
-  background: rgba(2, 132, 199, 0.45);
-  color: #fff;
-  font-size: 14px;
-  font-weight: 700;
-  cursor: pointer;
+.battle-banner h2 {
+  font-size: 40px;
+  letter-spacing: 4px;
+  color: #38bdf8;
+  text-shadow: 0 4px 22px rgba(0, 0, 0, 0.85);
 }
 
 @media (max-width: 1020px) {

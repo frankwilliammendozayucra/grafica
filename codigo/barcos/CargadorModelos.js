@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
-export class ModelLoader {
+export class CargadorModelos {
   constructor() {
     this.loader = new GLTFLoader();
     this.cache = new Map();

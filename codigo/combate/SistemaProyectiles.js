@@ -2,7 +2,7 @@ import * as THREE from 'three';
 
 const GRAVITY = 28;
 
-export class ProjectileSystem {
+export class SistemaProyectiles {
   constructor(scene, vfx) {
     this.group = new THREE.Group();
     this.group.name = 'ProjectilesGroup';

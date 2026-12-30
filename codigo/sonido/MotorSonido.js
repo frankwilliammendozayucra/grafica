@@ -1,4 +1,4 @@
-export class SoundEngine {
+export class MotorSonido {
   constructor() {
     this.ctx = null;
     this.noiseBuffer = null;

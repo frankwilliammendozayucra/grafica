@@ -65,7 +65,7 @@ const SKY_FRAGMENT_SHADER = /* glsl */ `
   }
 `;
 
-export class SkyEnvironment {
+export class CieloEntorno {
   constructor(scene, renderer) {
     this.scene = scene;
     this.renderer = renderer;

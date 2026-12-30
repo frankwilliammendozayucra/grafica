@@ -1,37 +1,39 @@
 import * as THREE from 'three';
-import { Engine } from './core/Engine.js';
-import { CameraController } from './core/CameraController.js';
-import { InputManager } from './core/InputManager.js';
-import { SHIP_CLASSES, ALLIED_FLEET_ROSTER, ENEMY_FLEET_ROSTER } from './config/shipCatalog.js';
-import { WEATHER_PRESETS } from './config/weatherPresets.js';
-import { Ocean } from './world/Ocean.js';
-import { SkyEnvironment } from './world/SkyEnvironment.js';
-import { createShipMaterials } from './ships/materials.js';
-import { createCarrierAircraft } from './ships/WeaponSystems.js';
-import { ShipEntity } from './ships/ShipEntity.js';
-import { ModelLoader } from './ships/ModelLoader.js';
-import { VFXManager } from './combat/VFXManager.js';
-import { ProjectileSystem } from './combat/ProjectileSystem.js';
-import { FleetAI } from './combat/FleetAI.js';
-import { HUDManager } from './ui/HUDManager.js';
-import { SoundEngine } from './audio/SoundEngine.js';
+import { Motor } from './nucleo/Motor.js';
+import { ControladorCamara } from './nucleo/ControladorCamara.js';
+import { GestorEntradas } from './nucleo/GestorEntradas.js';
+import { SHIP_CLASSES, ALLIED_FLEET_ROSTER, ENEMY_FLEET_ROSTER } from './configuracion/catalogoBarcos.js';
+import { WEATHER_PRESETS } from './configuracion/climas.js';
+import { Oceano } from './mundo/Oceano.js';
+import { CieloEntorno } from './mundo/CieloEntorno.js';
+import { createShipMaterials } from './barcos/materiales.js';
+import { createCarrierAircraft } from './barcos/SistemasArmas.js';
+import { EntidadBarco } from './barcos/EntidadBarco.js';
+import { CargadorModelos } from './barcos/CargadorModelos.js';
+import { GestorEfectos } from './combate/GestorEfectos.js';
+import { SistemaProyectiles } from './combate/SistemaProyectiles.js';
+import { IAFlota } from './combate/IAFlota.js';
+import { SistemaColisiones } from './combate/SistemaColisiones.js';
+import { GestorInterfaz } from './interfaz/GestorInterfaz.js';
+import { MotorSonido } from './sonido/MotorSonido.js';
 
-class NavalBattleApp {
+class AplicacionBatallaNaval {
   constructor() {
     const container = document.getElementById('canvas-container');
-    this.engine = new Engine(container);
+    this.engine = new Motor(container);
     // Encuadre panorámico inicial mostrando la flota completa (USS Freedom LCS, Portacontenedores, Portaaviones, Iowa, etc.)
     this.engine.camera.position.set(-72, 36, 172);
     this.engine.controls.target.set(6, 5, 76);
     this.engine.controls.update();
 
-    this.cameraCtrl = new CameraController(this.engine.camera, this.engine.controls);
-    this.ocean = new Ocean(this.engine.scene);
-    this.sky = new SkyEnvironment(this.engine.scene, this.engine.renderer);
-    this.vfx = new VFXManager(this.engine.scene);
-    this.projectiles = new ProjectileSystem(this.engine.scene, this.vfx);
-    this.ai = new FleetAI();
-    this.sound = new SoundEngine();
+    this.cameraCtrl = new ControladorCamara(this.engine.camera, this.engine.controls);
+    this.ocean = new Oceano(this.engine.scene);
+    this.sky = new CieloEntorno(this.engine.scene, this.engine.renderer);
+    this.vfx = new GestorEfectos(this.engine.scene);
+    this.projectiles = new SistemaProyectiles(this.engine.scene, this.vfx);
+    this.ai = new IAFlota();
+    this.collisions = new SistemaColisiones();
+    this.sound = new MotorSonido();
 
     this.alliedGroup = new THREE.Group();
     this.enemyGroup = new THREE.Group();
@@ -39,7 +41,7 @@ class NavalBattleApp {
     this.propsGroup = new THREE.Group();
     this.engine.scene.add(this.alliedGroup, this.enemyGroup, this.airGroup, this.propsGroup);
 
-    this.modelLoader = new ModelLoader();
+    this.modelLoader = new CargadorModelos();
     this.heliTemplate = null;
     this.patrolHelis = [];
     this.jetSquadron = [];
@@ -75,7 +77,7 @@ class NavalBattleApp {
     this.waypointMarker.visible = false;
     this.engine.scene.add(this.waypointMarker);
 
-    this.hud = new HUDManager({
+    this.hud = new GestorInterfaz({
       onWaveHeightChange: (val) => this.ocean.setWaveHeight(val),
       onWaveSpeedChange: (val) => this.ocean.setWaveSpeed(val),
       onWeatherChange: (key) => this.applyWeather(key),
@@ -91,13 +93,21 @@ class NavalBattleApp {
       onRestart: () => this.resetBattle(),
     });
 
-    this.input = new InputManager(this.engine.renderer.domElement, this.engine.camera, {
+    this.input = new GestorEntradas(this.engine.renderer.domElement, this.engine.camera, {
       getSelectableGroups: () => [this.alliedGroup, this.enemyGroup],
       onShipClicked: (ship) => this.handleShipClick(ship),
       onOceanWaypoint: (pt) => this.handleOceanWaypoint(pt),
       onWeaponKey: (w) => this.fireSelectedWeapon(w),
+      onFireAllSelected: () => this.fireAllSelectedWeapons(),
+      onMassiveSalvo: () => this.triggerMassiveSalvo(),
+      onPrevShip: () => this.cycleShip(-1),
+      onNextShip: () => this.cycleShip(1),
+      onCycleTarget: () => this.cycleEnemyTarget(),
+      onCycleCameraMode: () => this.hud.cycleCameraModeUI(),
+      onCycleWeather: () => this.hud.cycleWeatherUI(),
       onToggleSubDive: () => this.toggleSubmarineDive(),
       onToggleAutoFire: () => { this.autoFireAllies = !this.autoFireAllies; },
+      onRestart: () => this.resetBattle(),
       onTogglePause: () => this.togglePause(),
     });
 
@@ -152,14 +162,14 @@ class NavalBattleApp {
   async _loadExternalModels() {
     try {
       const heli = await this.modelLoader.loadNormalizedModel(
-        './public/models/military-transport-helicopter.glb',
+        './recursos/modelos/helicoptero-transporte-militar.glb',
         4.4
       );
       this.heliTemplate = heli;
       this._applyHelicopterModels();
       this._spawnPatrolHelicopters();
     } catch (err) {
-      console.warn('No se pudo cargar military-transport-helicopter.glb:', err);
+      console.warn('No se pudo cargar helicoptero-transporte-militar.glb:', err);
     }
   }
 
@@ -204,13 +214,13 @@ class NavalBattleApp {
     this.vfx.clear();
 
     this.alliedShips = ALLIED_FLEET_ROSTER.map((entry) => {
-      const ship = new ShipEntity(entry, SHIP_CLASSES[entry.type], false, this.alliedMaterials);
+      const ship = new EntidadBarco(entry, SHIP_CLASSES[entry.type], false, this.alliedMaterials);
       this.alliedGroup.add(ship.group);
       return ship;
     });
 
     this.enemyShips = ENEMY_FLEET_ROSTER.map((entry) => {
-      const ship = new ShipEntity(entry, SHIP_CLASSES[entry.type], true, this.enemyMaterials);
+      const ship = new EntidadBarco(entry, SHIP_CLASSES[entry.type], true, this.enemyMaterials);
       this.enemyGroup.add(ship.group);
       return ship;
     });
@@ -218,8 +228,10 @@ class NavalBattleApp {
     this._restartTimer = 0;
     this._spawnSeq = 1;
     this._selectedIdx = 1;
+    this._targetIdx = 0;
     this.hud.hideBanner();
     this.selectShip(this.alliedShips[1]); // Iniciar jugando con USS Freedom (LCS-1)
+    this.cameraCtrl.setMode('follow', this.selectedShip);
     this.hud.buildShipChips(this.alliedShips, this.selectedShip);
     this._applyHelicopterModels();
     this._applySoloVisibility();
@@ -238,7 +250,7 @@ class NavalBattleApp {
       name: `${spec.className}`,
       pos: [anchor.x + offsetX, 0, anchor.z + offsetZ],
     };
-    const ship = new ShipEntity(entry, spec, false, this.alliedMaterials);
+    const ship = new EntidadBarco(entry, spec, false, this.alliedMaterials);
     if (this.heliTemplate) ship.mountHelicopterModel(this.heliTemplate);
     this.alliedShips.push(ship);
     this.alliedGroup.add(ship.group);
@@ -278,11 +290,33 @@ class NavalBattleApp {
   }
 
   cycleNextShip() {
+    this.cycleShip(1);
+  }
+
+  cycleShip(step = 1) {
     const alive = this.alliedShips.filter((s) => s.alive);
     if (alive.length === 0) return;
-    this._selectedIdx = (this._selectedIdx + 1) % alive.length;
-    this.selectShip(alive[this._selectedIdx]);
-    this.cameraCtrl.setMode('inspect', this.selectedShip);
+    const currentIdx = Math.max(0, alive.indexOf(this.selectedShip));
+    const nextIdx = (currentIdx + step + alive.length) % alive.length;
+    this.selectShip(alive[nextIdx]);
+    if (this.cameraCtrl.mode === 'free') {
+      this.cameraCtrl.setMode('follow', this.selectedShip);
+    }
+  }
+
+  cycleEnemyTarget() {
+    const liveEnemies = this.enemyShips.filter((e) => e.alive);
+    if (liveEnemies.length === 0 || !this.selectedShip) return;
+    this._targetIdx = (this._targetIdx + 1) % liveEnemies.length;
+    const target = liveEnemies[this._targetIdx];
+    this.selectedShip.target = target;
+    this.enemyShips.forEach((e) => e.setSelected(e === target));
+  }
+
+  fireAllSelectedWeapons() {
+    this.fireSelectedWeapon('guns');
+    this.fireSelectedWeapon('vls');
+    this.fireSelectedWeapon('torp');
   }
 
   selectShip(ship) {
@@ -370,6 +404,19 @@ class NavalBattleApp {
         ship.update(dt, this.ocean, this.vfx, inputForShip);
       }
 
+      // Evitar superposición: colisiones físicas casco-a-casco entre barcos
+      if (!this.soloContainerMode) {
+        this.collisions.resolve(allShips, this.vfx, this.sound, (sunkShip) => {
+          this.engine.addCameraShake(1.6);
+          this.sound.playExplosion(1.4);
+          if (sunkShip === this.selectedShip) {
+            const nextAlive = this.alliedShips.find((s) => s.alive);
+            if (nextAlive) this.selectShip(nextAlive);
+          }
+          this._checkBattleEnd();
+        });
+      }
+
       // Boyas flotando sobre las olas Gerstner reales
       for (const b of this.buoys) {
         const wy = this.ocean.getWaveHeight(b.x, b.z);
@@ -423,9 +470,13 @@ class NavalBattleApp {
             this.engine.addCameraShake((kind === 'shell' ? 0.35 : 0.7) * prox);
             this.sound.playExplosion(prox);
           },
-          () => {
+          (sunkShip) => {
             this.engine.addCameraShake(1.6);
             this.sound.playExplosion(1.4);
+            if (sunkShip === this.selectedShip) {
+              const nextAlive = this.alliedShips.find((s) => s.alive);
+              if (nextAlive) this.selectShip(nextAlive);
+            }
             this._checkBattleEnd();
           }
         );
@@ -462,4 +513,4 @@ class NavalBattleApp {
   }
 }
 
-new NavalBattleApp();
+new AplicacionBatallaNaval();

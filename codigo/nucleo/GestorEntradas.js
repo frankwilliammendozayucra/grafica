@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 
-export class InputManager {
+export class GestorEntradas {
   constructor(domElement, camera, callbacks) {
     this.domElement = domElement;
     this.camera = camera;
@@ -22,16 +22,18 @@ export class InputManager {
     this.domElement.addEventListener('contextmenu', (e) => e.preventDefault());
     window.addEventListener('keydown', (e) => this._onKeyDown(e));
     window.addEventListener('keyup', (e) => this.keys.delete(e.code));
+    window.addEventListener('blur', () => this.keys.clear());
   }
 
   getDriveInput() {
     let throttle = 0;
     let steer = 0;
     if (this.keys.has('KeyW') || this.keys.has('ArrowUp')) throttle += 1;
-    if (this.keys.has('KeyS') || this.keys.has('ArrowDown')) throttle -= 0.6;
+    if (this.keys.has('KeyS') || this.keys.has('ArrowDown')) throttle -= 0.65;
     if (this.keys.has('KeyA') || this.keys.has('ArrowLeft')) steer += 1;
     if (this.keys.has('KeyD') || this.keys.has('ArrowRight')) steer -= 1;
-    return { throttle, steer };
+    const boost = this.keys.has('ShiftLeft') || this.keys.has('ShiftRight') ? 1.45 : 1.0;
+    return { throttle: throttle * boost, steer };
   }
 
   _updateNDC(event) {
@@ -43,7 +45,7 @@ export class InputManager {
   _onPointerUp(event) {
     const dx = event.clientX - this._downPos.x;
     const dy = event.clientY - this._downPos.y;
-    if (Math.hypot(dx, dy) > 6) return; // Ignore orbit drags
+    if (Math.hypot(dx, dy) > 6) return;
 
     this._updateNDC(event);
     this.raycaster.setFromCamera(this.pointer, this.camera);
@@ -70,8 +72,27 @@ export class InputManager {
   }
 
   _onKeyDown(event) {
-    if (event.target.tagName === 'INPUT' || event.target.tagName === 'TEXTAREA') return;
+    const target = event.target;
+    const isTextInput =
+      target &&
+      (target.tagName === 'TEXTAREA' ||
+        (target.tagName === 'INPUT' && target.type !== 'range'));
+    if (isTextInput) return;
+
+    // Evitar que flechas/Tab/Espacio muevan scroll o disparen botones del HUD
+    if (
+      ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space', 'Tab'].includes(event.code)
+    ) {
+      event.preventDefault();
+      if (document.activeElement && document.activeElement.blur) {
+        document.activeElement.blur();
+      }
+    }
+
     this.keys.add(event.code);
+
+    if (event.repeat) return;
+
     switch (event.code) {
       case 'Digit1':
         this.callbacks.onWeaponKey('guns');
@@ -82,14 +103,38 @@ export class InputManager {
       case 'Digit3':
         this.callbacks.onWeaponKey('torp');
         break;
+      case 'KeyX':
+      case 'Enter':
+        this.callbacks.onFireAllSelected();
+        break;
+      case 'KeyG':
+        this.callbacks.onMassiveSalvo();
+        break;
+      case 'KeyQ':
+        this.callbacks.onPrevShip();
+        break;
+      case 'KeyE':
+        this.callbacks.onNextShip();
+        break;
+      case 'Tab':
+        this.callbacks.onCycleTarget();
+        break;
+      case 'KeyC':
+        this.callbacks.onCycleCameraMode();
+        break;
+      case 'KeyV':
+        this.callbacks.onCycleWeather();
+        break;
       case 'KeyB':
         this.callbacks.onToggleSubDive();
         break;
       case 'KeyF':
         this.callbacks.onToggleAutoFire();
         break;
+      case 'KeyR':
+        this.callbacks.onRestart();
+        break;
       case 'Space':
-        event.preventDefault();
         this.callbacks.onTogglePause();
         break;
       default:

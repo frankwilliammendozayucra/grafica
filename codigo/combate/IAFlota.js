@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 
-export class FleetAI {
+export class IAFlota {
   constructor() {
     this._thinkTimer = 0;
   }

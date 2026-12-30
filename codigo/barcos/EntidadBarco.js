@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { buildWarshipModel } from './ShipBuilder.js';
+import { buildWarshipModel } from './ConstructorBarcos.js';
 
 function normalizeAngle(a) {
   while (a > Math.PI) a -= Math.PI * 2;
@@ -7,7 +7,7 @@ function normalizeAngle(a) {
   return a;
 }
 
-export class ShipEntity {
+export class EntidadBarco {
   constructor(rosterEntry, spec, isEnemy, materials) {
     this.id = rosterEntry.id;
     this.code = rosterEntry.code;
@@ -30,9 +30,11 @@ export class ShipEntity {
     this.isSubmerged = false;
     this.currentDepth = 0;
 
-    // Combate
+    // Combate y colisiones
     this.target = null;
     this.cooldowns = { guns: 0, vls: 0, torp: 0 };
+    this.collisionCooldown = 0;
+    this.collisionRoll = 0;
     this._fireSmokeTimer = 0;
 
     // Construcción 3D
@@ -92,6 +94,8 @@ export class ShipEntity {
     this.cooldowns.guns = Math.max(0, this.cooldowns.guns - dt);
     this.cooldowns.vls = Math.max(0, this.cooldowns.vls - dt);
     this.cooldowns.torp = Math.max(0, this.cooldowns.torp - dt);
+    this.collisionCooldown = Math.max(0, this.collisionCooldown - dt);
+    this.collisionRoll = THREE.MathUtils.lerp(this.collisionRoll, 0, Math.min(1, dt * 4));
 
     // Animación de hundimiento
     if (!this.alive) {
@@ -117,7 +121,8 @@ export class ShipEntity {
 
     if (hasManualInput) {
       this.waypoint = null;
-      turnDelta = driveInput.steer * this.spec.turnRate * dt;
+      // Giro más ágil en control manual con teclado (permite virar incluso desde parado)
+      turnDelta = driveInput.steer * this.spec.turnRate * 1.45 * dt;
       this.heading = normalizeAngle(this.heading + turnDelta);
       targetSpeed = driveInput.throttle * this.spec.maxSpeed;
     } else if (this.waypoint) {
@@ -137,7 +142,8 @@ export class ShipEntity {
       }
     }
 
-    this.speed = THREE.MathUtils.lerp(this.speed, targetSpeed, Math.min(1, dt * 1.8));
+    const accelRate = hasManualInput ? 3.2 : 1.8;
+    this.speed = THREE.MathUtils.lerp(this.speed, targetSpeed, Math.min(1, dt * accelRate));
     this.position.x += -Math.sin(this.heading) * this.speed * dt;
     this.position.z += -Math.cos(this.heading) * this.speed * dt;
 
@@ -161,7 +167,7 @@ export class ShipEntity {
 
     const bs = this.spec.buoyancyScale * (this.isSubmerged ? 0.15 : 1.0);
     const pitch = Math.atan2(hBow - hStern, halfL * 2) * bs;
-    const roll = Math.atan2(hPort - hStbd, halfW * 2) * bs - turnDelta * 1.6;
+    const roll = Math.atan2(hPort - hStbd, halfW * 2) * bs - turnDelta * 1.6 + this.collisionRoll;
 
     this.group.position.set(this.position.x, hCenter * 0.65 + this.currentDepth, this.position.z);
     this.group.rotation.order = 'YXZ';

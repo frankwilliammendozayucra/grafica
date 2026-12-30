@@ -4,8 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Batalla Naval 3D — Elige y Juega</title>
-  <link rel="stylesheet" href="./src/styles/base.css" />
-  <link rel="stylesheet" href="./src/styles/hud.css" />
+  <link rel="stylesheet" href="./codigo/estilos/base.css" />
+  <link rel="stylesheet" href="./codigo/estilos/interfaz.css" />
   <script type="importmap">
     {
       "imports": {
@@ -18,11 +18,12 @@
 <body>
   <div id="canvas-container"></div>
 
-  <!-- Marcador superior compacto -->
+  <!-- Marcador superior compacto + botón reiniciar combate -->
   <div id="top-pill" class="top-pill ui-layer">
     <span class="team-badge allied">ALIADOS <strong id="allied-count">13</strong></span>
     <span class="vs-sep">VS</span>
     <span class="team-badge enemy">HOSTILES <strong id="enemy-count">10</strong></span>
+    <button id="btn-restart-top" class="top-restart-btn" title="Reiniciar combate (Tecla R)">🔄</button>
   </div>
 
   <!-- Barra de Juego Inferior: Elegir barco, agregar barcos y disparar -->
@@ -64,8 +65,8 @@
         </button>
       </div>
 
-      <div class="drive-hint" title="Controles: WASD o Flechas para navegar, Clic Izq fijar objetivo, Clic Der waypoint">
-        WASD / Flechas · Clic Izq: Blanco · Clic Der: Ruta
+      <div class="drive-hint" title="WASD/Flechas: Conducir | Shift: Turbo | Q/E: Barco | Tab: Objetivo | 1/2/3/X: Disparar | G: Salva | C: Cámara | V: Clima | B: Sumergir | H: Ocultar">
+        WASD: Mover · Shift: Turbo · Q/E: Barco · Tab: Blanco · 1/2/3/X: Fuego · C: Cámara
       </div>
     </div>
   </div>
@@ -93,17 +94,17 @@
         <button id="btn-cam-mode" class="mini-icon active" title="Cámara: Seguir / Inspección / Libre">🎥</button>
         <button id="btn-salvo" class="mini-icon" title="Salva masiva">💥</button>
         <button id="btn-pause" class="mini-icon" title="Pausar / Reanudar (Espacio)">⏸️</button>
+        <button id="btn-restart-dock" class="mini-icon" title="Reiniciar combate (Tecla R)">🔄</button>
         <button id="btn-hide-all" class="mini-icon" title="Ocultar interfaz (H)">👁️</button>
       </div>
     </div>
   </div>
 
-  <!-- Banner de Victoria / Derrota -->
+  <!-- Banner de fin de batalla -->
   <div id="battle-banner" class="battle-banner hidden">
-    <h2 id="banner-title">VICTORIA NAVAL</h2>
-    <button id="btn-restart" class="restart-btn">Jugar de Nuevo</button>
+    <h2 id="banner-title">DERROTA ENEMIGA</h2>
   </div>
 
-  <script type="module" src="./src/main.js"></script>
+  <script type="module" src="./codigo/principal.js"></script>
 </body>
 </html>

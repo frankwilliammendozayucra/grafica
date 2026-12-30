@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 
-export class CameraController {
+export class ControladorCamara {
   constructor(camera, controls) {
     this.camera = camera;
     this.controls = controls;
@@ -29,20 +29,24 @@ export class CameraController {
       this.camera.position.copy(this._desiredPos);
       this.controls.update();
     } else if (mode === 'follow') {
-      const dist = Math.max(28, ship.spec.length * 1.15);
-      this.controls.target.copy(ship.position).add(new THREE.Vector3(0, 3, 0));
+      const dist = Math.max(32, ship.spec.length * 1.45);
+      const fwdX = -Math.sin(ship.heading);
+      const fwdZ = -Math.cos(ship.heading);
+      this.controls.target.copy(ship.position).add(new THREE.Vector3(0, 3.2, 0));
+      // Posicionar cámara detrás de la popa mirando hacia la proa del barco elegido
       this.camera.position.set(
-        ship.position.x + dist * 0.55,
-        ship.position.y + dist * 0.55,
-        ship.position.z + dist * 1.1
+        ship.position.x - fwdX * dist + dist * 0.25,
+        ship.position.y + dist * 0.42,
+        ship.position.z - fwdZ * dist
       );
+      this.controls.update();
       this._prevShipPos.copy(ship.position);
       this._hasPrev = true;
     }
   }
 
   update(dt, selectedShip) {
-    if (!selectedShip || this.mode === 'free') return;
+    if (!selectedShip || !selectedShip.alive || this.mode === 'free') return;
 
     if (this.mode === 'follow') {
       if (!this._hasPrev) {
@@ -51,6 +55,7 @@ export class CameraController {
       }
       const deltaMove = new THREE.Vector3().subVectors(selectedShip.position, this._prevShipPos);
       this.camera.position.add(deltaMove);
+      if (this.camera.position.y < 3.5) this.camera.position.y = 3.5;
       this.controls.target.lerp(
         this._desiredTarget.copy(selectedShip.position).add(new THREE.Vector3(0, 3, 0)),
         Math.min(1, dt * 6)

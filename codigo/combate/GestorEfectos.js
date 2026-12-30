@@ -105,7 +105,7 @@ const FIREBALL_FRAGMENT_SHADER = /* glsl */ `
   }
 `;
 
-export class VFXManager {
+export class GestorEfectos {
   constructor(scene) {
     this.group = new THREE.Group();
     this.group.name = 'VFXGroup';
